@@ -23,8 +23,9 @@ document.addEventListener('keydown', (event) => {
     menu.focus()
   }
 })
-document.querySelector('header').addEventListener('focusout', (event) => {
-  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) showMenu(false)
+// Wait for pointer clicks to finish before collapsing the header under the pointer.
+document.addEventListener('keyup', (event) => {
+  if (event.key === 'Tab' && !event.target.closest('header')) showMenu(false)
 })
 
 const stories = [...document.querySelectorAll('details')]
@@ -152,7 +153,7 @@ choose('.sale', ({ stock }) => {
     : 'Stock is healthy. Keep promoting rings that meet the margin target.'
 })
 
-// The stack links directly to individual stories, including on a fresh visit.
+// The hero and stack link directly to individual stories, including on a fresh visit.
 function openStory(hash) {
   const story = stories.find((item) => '#' + item.id === hash)
   if (!story) return
@@ -161,8 +162,28 @@ function openStory(hash) {
   story.scrollIntoView({ block: 'start' })
 }
 window.addEventListener('hashchange', () => openStory(location.hash))
-document.querySelector('.tool-list').addEventListener('click', (event) => {
+document.querySelector('main').addEventListener('click', (event) => {
   const link = event.target.closest('a')
   if (link && link.hash === location.hash) openStory(link.hash)
 })
 if (location.hash) openStory(location.hash)
+
+// Illustrative routes only. No customer queries or live catalog calls.
+const retrieval = document.querySelector('.retrieval')
+const examplesByRoute = {
+  design: [
+    'A gold ring like a blooming flower',
+    'No exact or text match. Both searches run in parallel and return one combined list.',
+  ],
+  sku: ['RNG-1042', 'The SKU matches one product. Search stops here without generating an embedding.'],
+  fields: [
+    '18K yellow gold',
+    'No SKU matches. MongoDB finds the metal in the indexed product fields, so search stops here.',
+  ],
+}
+choose('.retrieval', ({ route }) => {
+  const [query, result] = examplesByRoute[route]
+  retrieval.dataset.route = route
+  retrieval.querySelector('.query').textContent = '“' + query + '”'
+  retrieval.querySelector('p').textContent = result
+})

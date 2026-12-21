@@ -96,9 +96,9 @@ function enableRing() {
       const light = Math.abs(-0.48 * x + 0.78 * y + 0.4 * z) / (Math.hypot(x, y, z) || 1)
       const gold = material === 'gold'
       ctx.fillStyle = gold
-        ? 'hsl(20 98% ' + (31 + light * 34 + (light > 0.87 ? 21 : 0)) + '%)'
-        : 'hsl(39 30% ' + (68 + 30 * light) + '%)'
-      ctx.strokeStyle = gold ? '#471a07b0' : '#1e1c19'
+        ? 'hsl(6 82% ' + (31 + light * 34 + (light > 0.87 ? 21 : 0)) + '%)'
+        : 'hsl(45 4% ' + (68 + 30 * light) + '%)'
+      ctx.strokeStyle = gold ? '#471a07b0' : '#161616'
       ctx.lineWidth = gold ? 0.085 : 0.17
       ctx.beginPath()
       for (const [x, y] of points) ctx.lineTo(x, y)
@@ -108,7 +108,6 @@ function enableRing() {
     }
     ctx.restore()
   }
-  let manual = false
   function setAngle(degrees) {
     angle.value = String(degrees)
     draw(angle.valueAsNumber)
@@ -117,13 +116,11 @@ function enableRing() {
   canvas.hidden = false
   angle.parentElement.hidden = false
   angle.addEventListener('input', () => {
-    manual = true
     draw(angle.valueAsNumber)
   })
   let origin
   canvas.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch') return
-    manual = true
     origin = { x: event.clientX, angle: angle.valueAsNumber }
     canvas.setPointerCapture(event.pointerId)
   })
@@ -132,13 +129,5 @@ function enableRing() {
     setAngle((origin.angle + (360 * (event.clientX - origin.x)) / canvas.clientWidth + 3600) % 360)
   })
   draw(angle.valueAsNumber)
-  scrollScene(
-    canvas,
-    (t) => {
-      if (!manual && section.open) setAngle(motion.matches ? 35 : 35 + 180 * t)
-    },
-    0.97,
-    0.45,
-  )
 }
 enableRing()

@@ -20,25 +20,18 @@ function openSourceDemos() {
     const title = time + ' · Coffee tutorial'
     scrubber.setAttribute('aria-valuetext', time + ', ' + quantity)
     ;[title, quote, quantity, scene].forEach((value, i) => (fields[i].textContent = value))
-    animate(frames[index].querySelector('svg'), pop, 0, 340)
+    animate(frames[index].querySelector('svg'), focusFrame, 0, 160)
   }
   function animate(el, frames, delay, duration = 370, fill = 'backwards') {
     if (!motion.matches)
       el.animate(frames, { delay, duration, easing: 'cubic-bezier(.25,.65,.3,1)', fill })
   }
-  const pop = [
-    { transform: 'scale(.78) rotate(-5deg)', opacity: 0.48 },
-    { transform: 'scale(1.07) rotate(2deg)' },
-    { transform: 'none', opacity: 1 },
-  ]
+  const focusFrame = [{ opacity: 0.65 }, { opacity: 1 }]
   const write = [
     { strokeDashoffset: 1, strokeDasharray: 1 },
     { strokeDashoffset: 0, strokeDasharray: 1 },
   ]
-  const arrive = [
-    { opacity: 0.28, transform: 'translateY(8px)' },
-    { opacity: 1, transform: 'none' },
-  ]
+  const arrive = [{ opacity: 0.48 }, { opacity: 1 }]
   function cancel(el) {
     el.getAnimations({ subtree: true }).forEach((a) => a.cancel())
   }
@@ -52,18 +45,7 @@ function openSourceDemos() {
           .querySelectorAll('path')
           .forEach((path, j) => animate(path, write, delay + [180, 640, 1070][j], 380))
       })
-      animate(
-        router.querySelector('.gateway svg'),
-        [
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.12) rotate(-4deg)' },
-          { transform: 'scale(1)' },
-        ],
-        delay + 445,
-        370,
-        'none',
-      )
-      animate(lane.querySelector('.ai-model'), pop, delay + 915)
+      animate(lane.querySelector('.ai-model'), arrive, delay + 915)
       animate(lane.querySelector('.check'), [{ opacity: 0.28 }, { opacity: 1 }], delay + 1290)
       animate(lane.querySelector('.check path'), write, delay + 1370, 260)
       animate(lane.querySelector('.answer b'), arrive, delay + 1530)
@@ -73,7 +55,7 @@ function openSourceDemos() {
       .forEach((bar, i) =>
         animate(bar, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], 3700 + i * 150, 510),
       )
-    animate(router.querySelector('.saving strong'), pop, 4090)
+    animate(router.querySelector('.saving strong'), arrive, 4090)
   }
   function playOnEntry(el, play) {
     if (!window.IntersectionObserver) return
@@ -102,7 +84,6 @@ function openSourceDemos() {
     el.addEventListener('click', () => selectShot(i))
   })
   scrubber.addEventListener('input', () => selectShot(scrubber.valueAsNumber))
-  playOnEntry(film, () => frames.forEach((el, i) => animate(el.querySelector('svg'), pop, i * 130)))
 }
 // Keep the real text in place for layout and assistive technology. Only the
 // temporary, decorative line streams. No requests go to a model or payment API.
@@ -166,18 +147,17 @@ function checkoutStream(figure) {
     } else type()
   }
 
-  // A partial scroll back should leave the finished example readable. Only
-  // reset after the whole figure leaves the viewport.
+  // Keep the completed run on screen for readers who return to this section.
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (motion.matches) return
-        if (!entry.isIntersecting) {
-          prepare()
-        } else if (
+        if (
+          entry.isIntersecting &&
           rows[0].dataset.stage === 'queued' &&
           (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= innerHeight * 0.5)
         ) {
+          observer.disconnect()
           start(0)
         }
       }
@@ -194,6 +174,7 @@ function checkoutStream(figure) {
     }
   }
   button.addEventListener('click', () => {
+    observer.disconnect()
     if (line.isConnected) finish()
     else {
       prepare()

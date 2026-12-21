@@ -7,16 +7,13 @@ function createStack() {
   const layers = [...document.querySelectorAll('.layer')]
   const machine = canvas.closest('figure')
   const track = machine.closest('.stack-track')
-  const stage = track.querySelector('.stack-stage')
-  const layout = machine.parentElement
-  const list = layout.querySelector('.tool-list')
   const caption = machine.querySelector('.stack-caption span')
   const meter = machine.querySelector('.stack-meter')
   const examples = layers.map((layer) => layer.querySelector('.example'))
   const names = layers.map((layer) => layer.querySelector('h3').textContent)
-  const ink = '#211d18'
-  const ivory = '#fff9e9'
-  const accent = '#ff5c22'
+  const ink = '#161616'
+  const ivory = '#ffffff'
+  const accent = '#ff503c'
   const tau = 2 * Math.PI
   const width = 342,
     depth = 208,
@@ -28,7 +25,6 @@ function createStack() {
     selected = 0,
     hovered = -1
   let extension = layers.map((_, i) => (i === selected ? 1 : 0))
-  let assembly = 1
   let animation,
     drag,
     visibleFaces = []
@@ -77,14 +73,14 @@ function createStack() {
     pen.fillText(text, x, y)
   }
   function face(i, size, side, active) {
-    const base = active ? (side ? '#e44613' : accent) : side ? '#cfc6b4' : '#f2ecdd'
+    const base = active ? (side ? '#d83321' : accent) : side ? '#ccc9c0' : '#f3f3f0'
     box(0, 0, size, height, base, ink, 2.8)
     line(
       [
         [2, 3],
         [size - 2, 3],
       ],
-      active ? '#ffac71' : ivory,
+      active ? '#ffb7ae' : ivory,
       2,
     )
     line(
@@ -125,8 +121,8 @@ function createStack() {
         ink,
         2.7,
       )
-    dot(291, 23, 5, active ? ivory : '#938a7a', ink, 1.8)
-    dot(307, 23, 5, active ? ink : '#938a7a', ink, 1.8)
+    dot(291, 23, 5, active ? ivory : '#747471', ink, 1.8)
+    dot(307, 23, 5, active ? ink : '#747471', ink, 1.8)
     if (i === hovered && !active)
       line(
         [
@@ -140,7 +136,7 @@ function createStack() {
 
   // Circuit traces, pins and the portfolio's smiling sun, printed on the lid.
   function lid(i, active) {
-    const color = active ? '#ff813f' : '#fff9eb'
+    const color = active ? '#ff705e' : '#ffffff'
     box(0, 0, width, depth, color, ink, 3)
     for (const x of [13, width - 13]) for (const y of [13, depth - 13]) screw(x, y)
     if (i > 0) {
@@ -206,9 +202,8 @@ function createStack() {
   }
 
   function render() {
-    const turn = angle + drift - (1 - assembly) * 0.88
-    const cos = Math.cos(turn),
-      sin = Math.sin(turn)
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle)
     const rise = Math.sin(elevation),
       vertical = Math.cos(elevation)
     const project = (x, y, z) => [
@@ -252,32 +247,19 @@ function createStack() {
     const shadow = corners.map(([x, z]) => project(x, 179, z))
     pen.beginPath()
     shadow.forEach(([x, y]) => pen.lineTo(x + 9, y + 5))
-    shape('#211d181a', null)
+    shape('#1616161a', null)
     for (let i = layers.length - 1; i >= 0; i--) {
-      // Seat the bottom module first. Each successive board turns and slides
-      // into its slot, using the same projection for labels and hit regions.
-      const progress = Math.max(0, Math.min(1, (assembly - (4 - i) * 0.105) / 0.58))
-      const loose = (1 - progress) ** 2 * (1 + 2 * progress)
-      const direction = i % 2 ? 1 : -1
-      const twist = loose * direction * 0.74
-      const u = Math.cos(twist),
-        v = Math.sin(twist)
-      const top = (i - 2) * (height + 18) - height / 2 - loose * 18
-      const pull = extension[i] * 49 * (1 - loose)
+      const top = (i - 2) * (height + 18) - height / 2
+      const pull = extension[i] * 39
       const point = (k, off = 0) => {
         const [x, z] = corners[k]
-        const offset = pull + loose * direction * 73
-        return project(
-          x * u - z * v + offset * cos + pull * 0.33 * sin,
-          top + off,
-          x * v + z * u + pull * 0.33 * cos - offset * sin,
-        )
+        return project(x + pull * (cos + 0.33 * sin), top + off, z + pull * (0.33 * cos - sin))
       }
       const active = i === selected
-      if (i > 0 && assembly === 1) {
+      if (i > 0) {
         pen.beginPath()
         for (const [x, z] of corners) pen.lineTo(...project(x * 0.95, top - 4, z * 0.95))
-        shape('#211d1840', null)
+        shape('#16161640', null)
       }
       for (let edge = 0; edge < 4; edge++) {
         const next = (edge + 1) % 4
@@ -298,7 +280,7 @@ function createStack() {
       initialPitch = elevation,
       first = extension.slice()
     function step(now) {
-      const fraction = motion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 520))
+      const fraction = motion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 280))
       const t = 1 - (1 - fraction) ** 3
       angle = initial + (nextAngle - initial) * t
       elevation = initialPitch + (nextPitch - initialPitch) * t
@@ -309,7 +291,6 @@ function createStack() {
     step(start)
   }
 
-  const readout = machine.querySelector('output')
   const buttons = layers.map((layer, i) => {
     const title = layer.querySelector('h3')
     const button = document.createElement('button')
@@ -322,7 +303,6 @@ function createStack() {
     title.replaceChildren(button)
     button.addEventListener('click', () => {
       select(i)
-      readout.hidden = true
     })
     layer.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return
@@ -335,32 +315,19 @@ function createStack() {
     })
     return button
   })
-  function select(i, touring = false) {
-    const shifting = selected !== i && track.classList.contains('guided')
-    const before = shifting ? layers.map((layer) => layer.offsetTop) : null
+  function select(i, automatic = false) {
     selected = i
-    readout.textContent = layers[i].querySelector('p').textContent
-    layers.forEach((layer, index) => {
-      buttons[index].setAttribute('aria-pressed', String(i === index))
-      examples[index].hidden = !track.classList.contains('flow') && i !== index
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(i === index))
       meter.children[index].classList.toggle('current', i === index)
     })
-    if (shifting) {
-      layers.forEach((layer, index) => {
-        const dy = before[index] - layer.offsetTop
-        if (dy)
-          layer.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'translateY(0)' }], {
-            duration: 310,
-            easing: 'cubic-bezier(.2,.7,.25,1)',
-          })
-      })
-    }
-    caption.textContent = motion.matches ? 'Spin or select a layer' : names[i]
-    if (touring) readout.hidden = true
-    // Follow the closest quarter turn, even after a manual spin.
-    const target = spin + (i * tau) / (layers.length - 1)
-    const delta = target - angle
-    move(touring ? angle + Math.atan2(Math.sin(delta), Math.cos(delta)) : angle, pitch)
+    caption.textContent = names[i]
+    // Scrolling only changes the selected layer. Reserve rotation for deliberate input.
+    if (automatic || motion.matches) {
+      cancelAnimationFrame(animation)
+      extension = layers.map((_, index) => Number(i === index))
+      render()
+    } else move()
   }
 
   function hit(event) {
@@ -405,7 +372,6 @@ function createStack() {
     const picked = hit(e)
     if ((tap || !drag.moved) && picked !== -1) {
       select(picked)
-      readout.hidden = !motion.matches || picked === 0
     } else if (!tap) move()
     drag = null
   })
@@ -424,88 +390,56 @@ function createStack() {
     }),
   )
   machine.hidden = false
-  let stops = []
+  // Observe only while the stack is on screen. A new selection costs one
+  // canvas draw, with no canvas work between rows or above/below the section.
+  let frame = 0
   let lastStep = -1
-  let drift = 0
-
-  // Keep the pinned list the same height for every selection. Short screens
-  // instead let the examples scroll past a sticky model in reading order.
-  function sizeTour() {
-    track.classList.remove('guided', 'flow')
-    list.style.minHeight = ''
-    if (!motion.matches) {
-      track.classList.add('measuring')
-      const heights = examples.map(
-        (example) => example.offsetHeight + parseFloat(getComputedStyle(example).marginTop),
-      )
-      const needed = list.offsetHeight - heights.reduce((a, b) => a + b) + Math.max(...heights)
-      track.classList.remove('measuring')
-      const panel = Math.max(needed, machine.offsetHeight)
-      if (!phone.matches && panel + 32 <= innerHeight) {
-        track.classList.add('guided')
-        list.style.minHeight = needed + 2 + 'px'
-        const header = stage.offsetHeight - layout.offsetHeight
-        const space = innerHeight - panel
-        const pin = space > header + 24 ? Math.min(86, (space - header) / 2) : 8 - header
-        track.style.setProperty('--pin', pin + 'px')
-      } else {
-        track.classList.add('flow')
-      }
-    }
-    readout.hidden = true
-    lastStep = -1
-    select(selected)
-  }
-  sizeTour()
-  window.addEventListener('resize', sizeTour)
-  motion.addEventListener('change', sizeTour)
-  document.fonts.ready.then(sizeTour)
-
-  function tourRange(top, viewport) {
-    if (track.classList.contains('guided')) {
-      const start = top - parseFloat(getComputedStyle(stage).top)
-      const travel = track.offsetHeight - stage.offsetHeight
-      stops = layers.map((_, i) => i / (layers.length - 1))
-      return [start, start + travel]
-    }
-    // Center each reading stop in the space below the picture on phones.
+  function updateLayer() {
+    frame = 0
+    if (drag || motion.matches) return
     const inset = phone.matches ? machine.offsetHeight : 0
-    const focus = inset + (viewport - inset) * 0.41
-    const centers = layers.map((layer) => layer.offsetTop + layer.offsetHeight / 2)
-    const span = centers.at(-1) - centers[0]
-    stops = centers.map((y) => (y - centers[0]) / span)
-    const start = top + list.offsetTop + centers[0] - focus
-    return [start, start + span]
-  }
-  scrollScene(
-    track,
-    (t) => {
-      if (motion.matches) {
-        drift = 0
-        return
+    const focus = inset + (innerHeight - inset) * 0.43
+    let step = 0,
+      closest = Infinity
+    layers.forEach((el, index) => {
+      const rect = el.getBoundingClientRect()
+      const distance = Math.abs(rect.top + rect.height / 2 - focus)
+      if (distance < closest) {
+        closest = distance
+        step = index
       }
-      if (drag) return
-      // Give each turn a small wind-up and settle, even on slow scrolls.
-      drift = 0.16 * Math.sin(t * tau * (layers.length - 1))
-      render()
-      let step = 0
-      while (step + 1 < stops.length && t >= (stops[step] + stops[step + 1]) / 2) step++
-      if (step === lastStep) return
-      lastStep = step
-      if (selected !== step && !examples[selected].contains(document.activeElement)) select(step, true)
-    },
-    tourRange,
-  )
-  scrollScene(
-    track,
-    (t) => {
-      assembly = t
-      render()
-    },
-    (top, viewport) => {
-      const modelTop = top + stage.offsetHeight - layout.offsetHeight
-      return [modelTop - viewport * 0.94, modelTop - viewport * 0.4]
-    },
-  )
+    })
+    if (step === lastStep) return
+    lastStep = step
+    if (step !== selected && !examples[selected].contains(document.activeElement)) select(step, true)
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(updateLayer)
+  }
+  function watch(active) {
+    if (active && !motion.matches) {
+      window.addEventListener('scroll', schedule, { passive: true })
+      window.addEventListener('resize', schedule)
+      schedule()
+    } else {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+      frame = 0
+    }
+  }
+  const observer = window.IntersectionObserver
+    ? new IntersectionObserver((entries) => watch(entries[entries.length - 1].isIntersecting))
+    : null
+  function configure() {
+    observer?.disconnect()
+    watch(false)
+    track.classList.toggle('flow', !!observer && !motion.matches)
+    lastStep = -1
+    select(selected, true)
+    if (!motion.matches) observer?.observe(track)
+  }
+  motion.addEventListener('change', configure)
+  configure()
 }
 createStack()
