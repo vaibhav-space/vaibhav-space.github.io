@@ -226,6 +226,58 @@ header a {
   padding-block: clamp(40px, 4vw, 58px);
   position: relative;
 }
+/* Keep the first-screen production evidence compact and linked to its case studies. */
+.proof-strip {
+  border-top: 1px solid var(--rule);
+  padding: 20px 0 30px;
+}
+.proof-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.proof-head h2,
+.proof-head a {
+  font: 650 15px/1.4 DM, Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+.proof-head a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 32px);
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.proof-grid a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  gap: 3px;
+}
+.proof-grid strong {
+  color: var(--accent);
+  font-size: clamp(17px, 2.5vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.proof-grid span {
+  color: var(--text);
+  font-size: clamp(12px, 1.25vw, 16px);
+  line-height: 1.35;
+}
+.proof-grid a:hover span,
+.proof-head a:hover {
+  color: var(--accent);
+}
 #work {
   border-top: none;
   background: white;
